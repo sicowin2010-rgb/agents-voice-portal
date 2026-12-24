@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>بوابة صوت فريق الوكلاء</title>
+<meta name="description" content="بوابة صوت بسيطة للتواصل مع موظفي فريق الوكلاء من المتصفح.">
+<style>
+:root{--bg:#07151d;--panel:#0d2431;--panel2:#123140;--text:#f4fbfb;--muted:#b8d2d8;--accent:#22c7a9;--accent2:#159b86;--danger:#d92d20;--line:#ffffff22;--radius:22px}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:radial-gradient(circle at top,#123f50,var(--bg) 58%);color:var(--text);min-height:100vh}
+button,input,textarea{font:inherit}button{cursor:pointer;border:0}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #8ff5df;outline-offset:2px}
+.wrap{width:min(1100px,100%);margin:auto;padding:24px 16px 42px}.hero{text-align:center;padding:18px 8px 22px}.hero h1{margin:0 0 8px;font-size:clamp(30px,5vw,52px)}.hero p{margin:0;color:var(--muted);line-height:1.8}
+.notice{background:#fff3cd;color:#5c4300;border-radius:16px;padding:13px 16px;line-height:1.8;margin:0 auto 18px;max-width:860px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.employee{background:linear-gradient(160deg,var(--panel2),var(--panel));color:var(--text);border:1px solid var(--line);border-radius:var(--radius);padding:18px 12px;text-align:center;min-height:142px;transition:.18s}.employee:hover,.employee.selected{transform:translateY(-2px);border-color:var(--accent);box-shadow:0 12px 30px #0006}.avatar{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;margin:0 auto 10px;background:linear-gradient(145deg,#1dbfa5,#087f78);font-size:25px;font-weight:800}.employee b{display:block;font-size:19px}.employee span{display:block;color:var(--muted);font-size:13px;line-height:1.6;margin-top:4px}
+.call{display:none;max-width:760px;margin:8px auto;background:linear-gradient(165deg,#10394b,#0a2230);border:1px solid var(--line);border-radius:30px;padding:28px 20px;box-shadow:0 24px 60px #0007;text-align:center}.call.open{display:block}.call .avatar{width:92px;height:92px;font-size:40px}.call h2{font-size:38px;margin:4px 0}.role{color:var(--muted)}.status{color:#8ff5df;font-weight:700;margin:16px 0;min-height:28px}.timer{color:var(--muted);font-variant-numeric:tabular-nums}
+.mainbtn{display:block;width:min(430px,100%);margin:14px auto;padding:18px;border-radius:999px;background:var(--accent);color:#03231e;font-size:24px;font-weight:900}.mainbtn.recording{background:#ffb020;color:#3a2400}.endbtn{display:block;width:min(430px,100%);margin:10px auto;padding:15px;border-radius:999px;background:var(--danger);color:white;font-size:19px;font-weight:800}.smallrow{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}.small{background:#ffffff14;color:var(--text);border:1px solid var(--line);padding:10px 16px;border-radius:999px}.small:hover{background:#ffffff24}
+.transcript{text-align:right;background:#061a24;border:1px solid var(--line);border-radius:18px;padding:14px;margin:18px 0;max-height:330px;overflow:auto;line-height:1.8}.msg{padding:9px 11px;border-radius:13px;margin:8px 0;background:#ffffff0d}.msg.me{background:#20c7a922}.msg small{color:var(--muted);display:block}.empty{color:var(--muted);text-align:center}
+.writebox{display:none;gap:10px;margin-top:14px}.writebox.open{display:flex}.writebox textarea{flex:1;min-height:58px;resize:vertical;border-radius:16px;border:1px solid var(--line);background:#061a24;color:var(--text);padding:13px}.writebox button{background:var(--accent);color:#03231e;font-weight:800;border-radius:16px;padding:0 20px}
+.privacy{max-width:860px;margin:22px auto 0;color:var(--muted);line-height:1.9;font-size:14px;text-align:center}.hidden{display:none!important}
+@media(max-width:560px){.wrap{padding:14px 10px 30px}.grid{grid-template-columns:repeat(2,1fr)}.employee{min-height:128px}.call{padding:22px 13px}.writebox{flex-direction:column}.writebox button{padding:13px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <section id="picker">
+    <div class="hero">
+      <h1>بوابة صوت فريق الوكلاء</h1>
+      <p>اختار الموظف، وبعدين دوس «اتكلم». المتصفح هيطلب إذن المايك هنا لأنه صفحة مستقلة.</p>
+    </div>
+    <div class="notice"><b>مهم:</b> دي بوابة صوت محلية مجانية. كلامك ومحادثتك بيتحفظوا في متصفحك بس، ومفيش مزامنة فورية مع تطبيق Muse. بعد ما تخلص انسخ المحادثة أو نزّلها وابعتها لموزي عشان توصلها للفريق.</div>
+    <div id="employees" class="grid" aria-label="اختيار الموظف"></div>
+  </section>
+
+  <section id="call" class="call" aria-live="polite">
+    <div id="callAvatar" class="avatar">س</div>
+    <h2 id="callName">سلمة</h2>
+    <div id="callRole" class="role"></div>
+    <div class="timer" id="timer">0:00</div>
+    <div id="status" class="status">جاهز للمكالمة</div>
+    <div id="transcript" class="transcript"></div>
+    <button id="talkBtn" class="mainbtn" type="button">🎙️ اتكلم</button>
+    <button id="endBtn" class="endbtn" type="button">إنهاء</button>
+    <div class="smallrow">
+      <button id="writeBtn" class="small" type="button">✍️ اكتب</button>
+      <button id="listenBtn" class="small" type="button">🔊 اسمع آخر رد</button>
+      <button id="copyBtn" class="small" type="button">نسخ المحادثة</button>
+      <button id="downloadBtn" class="small" type="button">تنزيل المحادثة</button>
+      <button id="clearBtn" class="small" type="button">مسح محادثة الموظف</button>
+      <button id="backBtn" class="small" type="button">اختيار موظف تاني</button>
+    </div>
+    <div id="writeBox" class="writebox">
+      <textarea id="writeText" placeholder="اكتب كلامك هنا..."></textarea>
+      <button id="sendWriteBtn" type="button">ابعت</button>
+    </div>
+  </section>
+  <p class="privacy">الخصوصية: الصفحة لا ترسل المحادثة إلى GitHub. التفريغ الصوتي يعتمد على متصفحك؛ بعض المتصفحات قد تستخدم خدمة التعرف الصوتي الخاصة بها. الرد الصوتي من أصوات الجهاز، بطبقة وسرعة مختلفة لكل موظف.</p>
+</main>
+<script>
+const EMPLOYEES=[
+{id:'mozi',name:'موزي',role:'مديرة سلاسل الإمداد ومنسقة المكتب',female:true,pitch:1.08,rate:.96,focus:'تنسيق الشغل وتوزيع الأوامر ومتابعة القرارات'},
+{id:'salma',name:'سلمة',role:'Demand Planner — مخططة الطلب',female:true,pitch:1.18,rate:.94,focus:'تخطيط الطلب والموسم وتوقعات الاحتياج'},
+{id:'sameh',name:'سامح',role:'Production Planner — مخطط الإنتاج',pitch:.82,rate:.94,focus:'خطة الإنتاج والطاقة وترتيب التشغيل'},
+{id:'abbas',name:'عباس',role:'MRP — مخطط احتياجات المواد',pitch:.76,rate:.9,focus:'احتياجات الخامات والكميات ومواعيد الطلب'},
+{id:'omar-shaker',name:'عمر شاكر',role:'منسق الموسم وS&OP',pitch:.9,rate:1.0,focus:'تنسيق الموسم واجتماعات S&OP والقرارات المفتوحة'},
+{id:'ahmed-hamdi',name:'أحمد حمدي',role:'Procurement — المشتريات',pitch:.86,rate:.97,focus:'المشتريات وعروض الأسعار ومتابعة التوريد'},
+{id:'abdel-rahman',name:'عبد الرحمن',role:'Supplier Relations — علاقات الموردين',pitch:.8,rate:.92,focus:'تقييم الموردين والمتابعة وحل مشاكل التوريد'},
+{id:'waleed',name:'وليد',role:'Inventory Control — مراقبة المخزون',pitch:.84,rate:.95,focus:'دقة المخزون والفروق والجرد والتسويات قبل اعتمادك'},
+{id:'abdel-razzaq',name:'عبد الرازق',role:'Supply Chain Operations — عمليات سلاسل الإمداد',pitch:.72,rate:.9,focus:'تشغيل المخازن والحركة اليومية وتنفيذ الخطط'},
+{id:'ali',name:'علي',role:'Logistics — اللوجستيات',pitch:.88,rate:1.02,focus:'النقل والفروع وحدود الفوارغ ومواعيد الرجوع'},
+{id:'emad-haraka',name:'عماد حركة',role:'Fleet — الأسطول والحركة',pitch:.78,rate:1.04,focus:'العربيات والسواقين وخطوط الحركة'},
+{id:'mohamed-zaghloul',name:'محمد زغلول',role:'Quality & Food Safety — الجودة وسلامة الغذاء',pitch:.83,rate:.93,focus:'الجودة وسلامة الغذاء والشكاوى والإجراءات التصحيحية'},
+{id:'ahmed-ibrahim',name:'أحمد إبراهيم',role:'Cost Analyst — محلل التكاليف',pitch:.87,rate:.98,focus:'التكلفة والهدر والمقارنات المالية'},
+{id:'karim',name:'كريم',role:'Data & Documents — البيانات والمستندات',pitch:.92,rate:1.03,focus:'البيانات والتقارير وتنظيم الملفات والمؤشرات'},
+{id:'emad-amn',name:'عماد أمن',role:'Security Operations — عمليات الأمن',pitch:.7,rate:.91,focus:'عمليات الأمن والورديات والبوابات'},
+{id:'mostafa-amn',name:'مصطفى أمن',role:'CCTV — الكاميرات وغرفة التحكم',pitch:.79,rate:.96,focus:'الكاميرات وغرفة التحكم ومراجعة الوقائع'},
+{id:'mohamed-amn',name:'محمد أمن',role:'Oversight & Audit — الرقابة والمراجعة',pitch:.75,rate:.94,focus:'الرقابة والمراجعة وضبط الحركة والتصعيد'},
+{id:'hazem',name:'حازم',role:'Risk & Complaints — المخاطر والشكاوى',pitch:.85,rate:.99,focus:'المخاطر والشكاوى والإجراءات التصحيحية'}
+];
+const $=id=>document.getElementById(id);
+let current=EMPLOYEES[1],recognition=null,listening=false,mediaStream=null,recorder=null,chunks=[],startedAt=null,timerInt=null,lastReply='';
+const storageKey=()=> 'agents-voice-'+current.id;
+const load=()=>{try{return JSON.parse(localStorage.getItem(storageKey())||'[]')}catch{return[]}};
+const save=a=>localStorage.setItem(storageKey(),JSON.stringify(a));
+function esc(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function renderEmployees(){
+  $('employees').innerHTML=EMPLOYEES.map(e=>`<button class="employee" data-id="${e.id}" type="button"><span class="avatar">${esc(e.name[0])}</span><b>${esc(e.name)}</b><span>${esc(e.role)}</span></button>`).join('');
+  document.querySelectorAll('.employee').forEach(b=>b.onclick=()=>openCall(b.dataset.id,true));
+}
+function renderTranscript(){
+  const a=load();
+  $('transcript').innerHTML=a.length?a.map(m=>`<div class="msg ${m.who==='me'?'me':''}"><small>${m.who==='me'?'أحمد':esc(current.name)} — ${esc(m.time)}</small>${esc(m.text)}</div>`).join(''):'<div class="empty">المحادثة هتظهر هنا وتتحفظ في متصفحك بس.</div>';
+  $('transcript').scrollTop=$('transcript').scrollHeight;
+  const last=[...a].reverse().find(m=>m.who==='employee'); if(last)lastReply=last.text;
+}
+function addMsg(who,text){
+  const a=load();a.push({who,text,time:new Date().toLocaleString('ar-EG')});save(a);renderTranscript();
+}
+function speak(text){
+  lastReply=text;
+  if(!('speechSynthesis' in window)){setStatus('المتصفح ده مش بيدعم الرد الصوتي، لكن الرد مكتوب قدامك.');return}
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text);u.lang='ar-EG';u.pitch=current.pitch;u.rate=current.rate;
+  const voices=speechSynthesis.getVoices().filter(v=>/^ar/i.test(v.lang));
+  const femaleNames=/(female|woman|salma|layla|zira|hoda|amira|fatima|mariam)/i;
+  const maleNames=/(male|man|david|omar|ahmed|maged|naayf|tarik)/i;
+  u.voice=voices.find(v=>current.female?femaleNames.test(v.name):maleNames.test(v.name))||voices[0]||null;
+  u.onstart=()=>setStatus(current.name+' بيرد عليك دلوقتي');
+  u.onend=()=>setStatus('سامعك — دوس «اتكلم» وكمل');
+  speechSynthesis.speak(u);
+}
+function localReply(text){
+  const t=text.trim();
+  if(/^(سلام|السلام|ازيك|إزيك|اهلا|أهلا|صباح|مساء)/.test(t))return `أهلًا يا أحمد، أنا ${current.name}. سامعك، قولّي عايز إيه في ${current.focus}؟`;
+  if(/(حالة|وصلت|اخبار|أخبار|فين|تم|خلص)/.test(t))return `سجلت سؤالك عن الحالة يا أحمد. أنا في البوابة المحلية ومش شايف بيانات التطبيق لحظيًا، فابعت نص المحادثة لموزي عشان ترجعلك بالحالة المؤكدة من ${current.name}.`;
+  if(/(عايز|اعمل|جهز|راجع|احسب|خطط|تابع|ابعت|رتب)/.test(t))return `تمام يا أحمد، استلمت طلبك وسجلته هنا. عشان يتنفذ مع الفريق، انسخ المحادثة أو نزّلها وابعتها لموزي. لو فيه رقم أو تاريخ أو فرع مهم، قولهولي دلوقتي وأضيفه للطلب.`;
+  if(/(شكرا|شكرًا|تمام|ماشي)/.test(t))return 'العفو يا أحمد. لو عايز تضيف تفاصيل للطلب، أنا سامعك.';
+  return `سامعك يا أحمد وسجلت كلامك. ده داخل اختصاصي في ${current.focus}. تحب ده يبقى أمر تنفيذ، ولا سؤال عايز رد، ولا ملحوظة للمتابعة؟`;
+}
+function handleUserText(text){
+  const clean=text.trim();if(!clean)return;
+  addMsg('me',clean);
+  const reply=localReply(clean);addMsg('employee',reply);speak(reply);
+}
+function setStatus(s){$('status').textContent=s}
+function startTimer(){startedAt=Date.now();clearInterval(timerInt);timerInt=setInterval(()=>{const s=Math.floor((Date.now()-startedAt)/1000);$('timer').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')},500)}
+function openCall(id,greet){
+  current=EMPLOYEES.find(e=>e.id===id)||EMPLOYEES[1];
+  document.querySelectorAll('.employee').forEach(b=>b.classList.toggle('selected',b.dataset.id===current.id));
+  $('picker').classList.add('hidden');$('call').classList.add('open');
+  $('callAvatar').textContent=current.name[0];$('callName').textContent=current.name;$('callRole').textContent=current.role;
+  renderTranscript();startTimer();setStatus('سامعك — دوس «اتكلم» وقول اللي عايزه');
+  const url=new URL(location.href);url.searchParams.set('employee',current.id);history.replaceState(null,'',url);
+  if(greet){
+    const g=`أهلًا يا أحمد، أنا ${current.name}، ${current.role}. سامعك، دوس اتكلم وقول اللي عايزه.`;
+    if(!load().length)addMsg('employee',g); else lastReply=g;
+    speak(g);
+  }
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+async function ensureMic(){
+  if(!navigator.mediaDevices?.getUserMedia)throw new Error('unsupported');
+  mediaStream=await navigator.mediaDevices.getUserMedia({audio:true});
+  return mediaStream;
+}
+function stopTracks(){mediaStream?.getTracks().forEach(t=>t.stop());mediaStream=null}
+function setListening(on){
+  listening=on;$('talkBtn').classList.toggle('recording',on);$('talkBtn').textContent=on?'⏹️ خلصت — ابعت':'🎙️ اتكلم';
+}
+async function startTalk(){
+  if(listening){stopTalk();return}
+  speechSynthesis?.cancel();
+  try{
+    setStatus('بنطلب إذن المايك...');
+    await ensureMic();
+  }catch(e){
+    setStatus('المايك مش مسموح أو مش متاح. اسمح بالمايك من علامة القفل جنب عنوان الصفحة، أو اكتب كلامك.');
+    stopTracks();return;
+  }
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(SR){
+    recognition=new SR();recognition.lang='ar-EG';recognition.interimResults=true;recognition.continuous=true;
+    let finalText='';
+    recognition.onresult=ev=>{
+      let interim='';
+      for(let i=ev.resultIndex;i<ev.results.length;i++){
+        const txt=ev.results[i][0].transcript;
+        if(ev.results[i].isFinal)finalText+=txt+' ';else interim+=txt;
+      }
+      setStatus('سامعك: '+(finalText+interim).trim());
+      recognition._final=finalText.trim();
+    };
+    recognition.onerror=ev=>{
+      setListening(false);stopTracks();
+      setStatus(ev.error==='not-allowed'?'إذن المايك اترفض. اسمح بيه من إعدادات الموقع في المتصفح.':'التفريغ الصوتي وقف: '+ev.error+'. جرب تاني أو اكتب.');
+    };
+    recognition.onend=()=>{
+      const was=listening;setListening(false);stopTracks();
+      const txt=(recognition._final||'').trim();
+      if(was&&txt)handleUserText(txt);else if(was)setStatus('ما سمعتش كلام واضح. دوس «اتكلم» وجرب تاني.');
+    };
+    try{recognition.start();setListening(true);setStatus('سامعك دلوقتي... اتكلم، وبعدين دوس «خلصت»')}catch{setStatus('ما قدرناش نبدأ التفريغ الصوتي. اكتب كلامك أو جرب متصفح Chrome.');stopTracks()}
+    return;
+  }
+  if(window.MediaRecorder){
+    chunks=[];recorder=new MediaRecorder(mediaStream);
+    recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+    recorder.onstop=()=>{
+      setListening(false);stopTracks();
+      const blob=new Blob(chunks,{type:recorder.mimeType||'audio/webm'});
+      const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='voice-'+current.id+'-'+Date.now()+'.webm';a.click();
+      setStatus('المتصفح ده مش بيدعم التفريغ الفوري، فنزّلنا التسجيل. ابعته لموزي أو اكتب نصه هنا.');
+    };
+    recorder.start();setListening(true);setStatus('بنسجل صوتك... دوس «خلصت» لما تخلص');
+  }else{
+    stopTracks();setStatus('المتصفح ده مش بيدعم التسجيل أو التفريغ. اكتب كلامك هنا.');
+  }
+}
+function stopTalk(){
+  if(recognition&&listening){try{recognition.stop()}catch{}}
+  else if(recorder&&recorder.state==='recording'){recorder.stop()}
+}
+function transcriptText(){
+  return 'محادثة '+current.name+' — '+current.role+'\n'+load().map(m=>(m.who==='me'?'أحمد':current.name)+' ('+m.time+'): '+m.text).join('\n');
+}
+$('talkBtn').onclick=startTalk;
+$('endBtn').onclick=()=>{if(listening)stopTalk();speechSynthesis?.cancel();clearInterval(timerInt);setStatus('انتهت المكالمة. المحادثة محفوظة في متصفحك.');setTimeout(()=>{$('call').classList.remove('open');$('picker').classList.remove('hidden')},500)};
+$('backBtn').onclick=()=>$('endBtn').click();
+$('writeBtn').onclick=()=>{$('writeBox').classList.toggle('open');$('writeText').focus()};
+$('sendWriteBtn').onclick=()=>{handleUserText($('writeText').value);$('writeText').value=''};
+$('writeText').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey))$('sendWriteBtn').click()});
+$('listenBtn').onclick=()=>lastReply?speak(lastReply):setStatus('لسه مفيش رد نسمعه.');
+$('copyBtn').onclick=async()=>{try{await navigator.clipboard.writeText(transcriptText());setStatus('اتنسخت المحادثة. ابعتها لموزي عشان توصلها للفريق.')}catch{setStatus('النسخ ما اشتغلش في المتصفح ده. استخدم تنزيل المحادثة.')}};
+$('downloadBtn').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([transcriptText()],{type:'text/plain;charset=utf-8'}));a.download='محادثة-'+current.name+'.txt';a.click();setStatus('نزلت المحادثة في ملف نصي.')};
+$('clearBtn').onclick=()=>{if(confirm('تمسح محادثة '+current.name+' من المتصفح ده؟')){localStorage.removeItem(storageKey());renderTranscript();setStatus('اتمسحت المحادثة من المتصفح ده.')}};
+renderEmployees();
+const wanted=new URLSearchParams(location.search).get('employee');
+if(wanted&&EMPLOYEES.some(e=>e.id===wanted))openCall(wanted,false);
+if('speechSynthesis' in window)speechSynthesis.getVoices();
+</script>
+</body>
+</html>
